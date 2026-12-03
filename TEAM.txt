@@ -1,0 +1,32 @@
+// File with team details and who did which part of the code
+SECTION:       S23/S24
+
+// IDs sorted from smallest to largest (this decides the individual games)
+
+ID1:           20250355
+NAME1:         Abdelrahman Amin Amin
+FILES1:        SUS_Game.h/.cpp, FourInARow_Game.h/.cpp     // Individual: #1 SUS, #2 Four-in-a-row
+GROUP1:        (group game files)
+
+ID2:           20250365
+NAME2:         Abdalrahman Abdalghany Awad Abdalghany
+FILES2:        XO5x5_Game.h/.cpp, WordXO_Game.h/.cpp       // Individual: #3 5x5 XO, #4 Word XO
+GROUP2:        (group game files)
+
+ID3:           20250386
+NAME3:         Abdullah Mohammed Ibrahim Abdelhafez
+FILES3:        Misere_Game.h/.cpp, Diamond_Game.h/.cpp     // Individual: #5 Misere, #6 Diamond
+GROUP3:        (group game files)
+
+ID4:           20251323
+NAME4:         Mohamed Ahmed Mohamed El-Sayed
+FILES4:        XO4x4_Game.h/.cpp, Pyramid_Game.h/.cpp      // Individual: #7 4x4 XO, #8 Pyramid
+GROUP4:        (group game files)
+
+GROUP_GAMES:   (3 of: Numerical, Obstacles, Infinity, Ultimate, Memory)
+MENU (main.cpp): who?
+TASK1_UML:     Abdullah Mohammed Ibrahim Abdelhafez
+
+GITHUB:        https://github.com/AbdullahM53/Board_Games   (PRIVATE repo)
+VIDEO_DESIGN:  https://youtube.com/...
+VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
