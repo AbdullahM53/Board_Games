@@ -1,5 +1,5 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
+#include "XO/XO_Game.h"
 #include <iostream>
 
 void play_xo() {
