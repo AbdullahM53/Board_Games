@@ -1,5 +1,5 @@
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
+#include "XO/XO_Game.h"
 // #include "Diamond_Game.h"
 // #include "FourInARow_Game.h"
 // #include "Misere_Game.h"
@@ -53,7 +53,7 @@ int main() {
         }
 
         if (choice == 0) {
-            std::cout << "هتوحشنا متجيش  تاني\n";
+            std::cout << "Good Bye :) ";
             break;
         }
 
