@@ -1,0 +1,44 @@
+@startuml 2_xo_classes
+title XO game extending the framework (T = char)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+abstract class "Board<char>" as Board
+class "Player<char>" as Player
+class "RandomPlayer<char>" as RandomPlayer
+class "ConsoleUI<char>" as ConsoleUI
+
+class XOBoard {
+  - {static} BLANK : char = ' '
+  + XOBoard()
+  + update_board(move : Move<char>) : bool
+  + undo_move(move : Move<char>) : bool
+  + is_win(p : Player<char>) : bool
+  + is_draw(p : Player<char>) : bool
+  + clone() : unique_ptr<Board<char>>
+  + get_valid_moves(symbol : char) : vector<Move<char>>
+}
+
+class XOMinimaxPlayer {
+  - opponent_symbol() : char
+  - minimax(sim : Board<char>&, depth : int, isMax : bool) : int
+  + XOMinimaxPlayer(name : string, symbol : char)
+  + choose_move() : optional<Move<char>>
+}
+
+class XOConsoleUI {
+  + XOConsoleUI()
+  + setup_players() : array<shared_ptr<Player<char>>,2>
+  + get_human_move(p : Player<char>) : optional<Move<char>>
+}
+
+Board <|-- XOBoard : <<bind T->char>>
+Player <|-- XOMinimaxPlayer : <<bind T->char>>
+Player <|-- RandomPlayer
+ConsoleUI <|-- XOConsoleUI : <<bind T->char>>
+
+XOConsoleUI ..> XOMinimaxPlayer : <<create>>
+XOConsoleUI ..> RandomPlayer : <<create>>
+XOMinimaxPlayer ..> XOBoard : clone() + simulate
+@enduml

@@ -1,0 +1,26 @@
+@startuml 3_sequence_console
+title Console mode (main.cpp)
+participant "main.cpp" as M
+participant XOConsoleUI as U
+participant "GameEngine<char>" as E
+participant "Player (active)" as P
+participant XOBoard as B
+
+M -> U : setup_players()
+U --> M : array of 2 players
+M -> E : GameEngine(board, players, ui)
+E -> P : set_board_ptr(board)
+M -> E : run()
+loop status == IN_PROGRESS
+  alt HUMAN
+    E -> U : get_human_move(player)
+  else RANDOM / AI
+    E -> P : choose_move()
+    P -> B : get_valid_moves() / clone()
+  end
+  E -> B : update_board(move)
+  E -> B : is_win / is_lose / is_draw
+  E -> U : display_board_matrix(get_display_matrix())
+end
+E -> U : display_message(status_message)
+@enduml

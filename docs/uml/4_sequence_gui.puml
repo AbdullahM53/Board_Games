@@ -1,0 +1,19 @@
+@startuml 4_sequence_gui
+title GUI mode (XO_Windows.cpp)
+participant "WindowProc\n(button click)" as W
+participant "GameEngine<char>" as E
+participant XOBoard as B
+participant XOMinimaxPlayer as A
+
+W -> E : submit_move(Move(row, col, symbol))
+E -> B : update_board(move)
+E -> B : is_win / is_lose / is_draw
+E --> W : true
+W -> E : step_ai()
+alt current player is AI
+  E -> A : choose_move()
+  A -> B : clone() + minimax
+  E -> B : submit_move(best move)
+end
+W -> W : UpdateScreen() via get_display_matrix()
+@enduml
