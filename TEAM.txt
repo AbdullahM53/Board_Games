@@ -8,8 +8,8 @@ NAME1:         Abdelrahman Amin Amin
 FILES1:        SUS_Game.h/.cpp, FourInARow_Game.h/.cpp     // Individual: #1 SUS, #2 Four-in-a-row
 GROUP1:        (group game files)
 
-ID2:           20250365
-NAME2:         Abdalrahman Abdalghany Awad Abdalghany
+ID2:           20250386
+NAME2:         Abdullah Mohammed Ibrahim Abdelhafez
 FILES2:        XO5x5_Game.h/.cpp, WordXO_Game.h/.cpp       // Individual: #3 5x5 XO, #4 Word XO
 GROUP2:        (group game files)
 
