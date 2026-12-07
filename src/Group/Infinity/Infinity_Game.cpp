@@ -3,6 +3,8 @@
 #include <iostream>
 #include <limits>
 #include <map>
+
+//==================== Infinity_Game_Board ====================
 Infinity_Game::Infinity_Game()
     : bgf::Board<char>(3, 3, BLANK) {
 }
