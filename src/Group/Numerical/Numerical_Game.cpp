@@ -201,7 +201,6 @@ std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Play
         std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
     }
 
-    // الأرقام المستخدمة بنجيبها من البورد نفسه
     std::set<int> used;
     if (const bgf::Board<int>* b = player.get_board_ptr()) {
         for (const auto& row : b->get_board_matrix())
