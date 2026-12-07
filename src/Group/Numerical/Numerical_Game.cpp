@@ -89,7 +89,7 @@ std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int player_id) const
     return moves;
 }
 
-// ==================== XOMinimaxPlayer ====================
+// ==================== NumericalMinimaxPlayer ====================
 
 NumericalMinimaxPlayer::NumericalMinimaxPlayer(std::string name, int symbol)
     : bgf::Player<int>(std::move(name), symbol, bgf::PlayerType::AI),
