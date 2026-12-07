@@ -21,3 +21,15 @@ public:
     std::unique_ptr<bgf::Board<int>> clone() const override;
     std::vector<bgf::Move<int>> get_valid_moves(int player_id) const override;
 };
+
+class NumericalMinimaxPlayer : public bgf::Player<int> {
+private:
+    int opponent_symbol;
+
+    int minimax(bgf::Board<int>& sim_board, int depth, bool is_my_turn, int alpha, int beta) const;
+
+public:
+    NumericalMinimaxPlayer(std::string name, int symbol);
+
+    std::optional<bgf::Move<int>> choose_move() override;
+};
