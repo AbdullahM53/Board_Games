@@ -8,7 +8,7 @@
 // #include "Diamond_Game.h"
 // #include "XO4x4_Game.h"
 // #include "Pyramid_Game.h"
-
+#include "Numerical_game.h"
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -38,6 +38,7 @@ void print_menu()
               << "  7. Diamond Tic-Tac-Toe\n"
               << "  8. 4x4 Moving Tic-Tac-Toe\n"
               << "  9. Pyramid Tic-Tac-Toe\n"
+		      << "  10. Numerical Tic-Tac-Toe\n"
               << "  0. Exit\n"
               << "========================================\n"
               << "Choose a game: ";
@@ -96,6 +97,9 @@ int main()
             launch_game<char, PyramidBoard, PyramidConsoleUI>();
             break;
         */
+        case 10:
+            launch_game<int, NumericalBoard, NumericalConsoleUI>();
+            break;
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;

@@ -5,6 +5,8 @@
 
 // ==================== NumericalBoard ====================
 
+std::set<int> NumericalBoard::used_numbers;
+
 NumericalBoard::NumericalBoard()
     : bgf::Board<int>(3, 3, BLANK) {
 }
@@ -158,4 +160,75 @@ std::optional<bgf::Move<int>> NumericalMinimaxPlayer::choose_move() {
     }
 
     return best_move;
+}
+
+// ==================== NumericalConsoleUI ====================
+
+NumericalConsoleUI::NumericalConsoleUI()
+    : bgf::ConsoleUI<int>(3) {
+}
+
+std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_players() {
+    auto create_player = [this](const std::string& label, int number) -> std::shared_ptr<bgf::Player<int>> {
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
+
+        switch (type) {
+        case bgf::PlayerType::RANDOM:
+            return std::make_shared<bgf::RandomPlayer<int>>(name, number);
+        case bgf::PlayerType::AI:
+            return std::make_shared<NumericalMinimaxPlayer>(name, number);
+        case bgf::PlayerType::HUMAN:
+        default:
+            return std::make_shared<bgf::Player<int>>(name, number, bgf::PlayerType::HUMAN);
+        }
+        };
+
+    return {
+        create_player("Player odd", 2),
+        create_player("Player even", 1)
+    };
+}
+
+std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
+    int x, y;
+	std::cout << "\n" << player.get_name() << " (" << (player.get_symbol() == 2 ? "Odd" : "Even")
+        << "), enter x and y (0 to 2) ";
+
+    while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
+    }
+
+    if (player.get_symbol() == 2) {
+        std::cout << "Choose an odd number from the available numbers: [";
+        bool first = true;
+        for (int i = 1; i <= 9; i += 2) {
+            if (NumericalBoard::used_numbers.count(i) == 0) {
+                if (!first) std::cout << ", ";
+                std::cout << i;
+                first = false;
+            }
+        }
+        std::cout << "]\n";
+    }
+    else {
+        std::cout << "Choose an even number from the available numbers: [";
+        bool first = true;
+        for (int i = 2; i <= 8; i += 2) {
+            if (NumericalBoard::used_numbers.count(i) == 0) {
+                if (!first) std::cout << ", ";
+                std::cout << i;
+                first = false;
+            }
+        }
+        std::cout << "]\n";
+    }
+
+    int number;
+
+    std::cin >> number;
+
+    return bgf::Move<int>(x, y, number);
 }

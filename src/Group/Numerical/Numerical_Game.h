@@ -6,9 +6,9 @@
 #include <vector>
 
 class NumericalBoard : public bgf::Board<int> {
-private:
+protected:
     static constexpr int BLANK = 0;
-    std::set<int> used_numbers;
+    static std::set<int> used_numbers;
 
 public:
     NumericalBoard();
@@ -20,6 +20,7 @@ public:
 
     std::unique_ptr<bgf::Board<int>> clone() const override;
     std::vector<bgf::Move<int>> get_valid_moves(int player_id) const override;
+
 };
 
 class NumericalMinimaxPlayer : public bgf::Player<int> {
@@ -32,4 +33,13 @@ public:
     NumericalMinimaxPlayer(std::string name, int symbol);
 
     std::optional<bgf::Move<int>> choose_move() override;
+};
+
+class NumericalConsoleUI : public bgf::ConsoleUI<int> , NumericalBoard{
+public:
+    NumericalConsoleUI();
+
+    std::array<std::shared_ptr<bgf::Player<int>>, 2> setup_players() override;
+    std::optional<bgf::Move<int>> get_human_move(const bgf::Player<int>& player) override;
+
 };

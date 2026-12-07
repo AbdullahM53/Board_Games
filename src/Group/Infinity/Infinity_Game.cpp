@@ -59,7 +59,7 @@ bool Infinity_Game::remove_oldest_mark(int n_moves, const bgf::Player<char>& pla
 }
 
 bool Infinity_Game::check_game_over(const bgf::Player<char>& player) const {
-	return is_win(player) || is_lose(player);
+    return is_win(player);
 }
 
 bool Infinity_Game::is_win(const bgf::Player<char>& player) const {
@@ -80,6 +80,9 @@ bool Infinity_Game::is_lose(const bgf::Player<char>& player) const {
     return false;
 }
 
+bool Infinity_Game::is_draw(const bgf::Player<char>& player) const {
+    return false;
+}
 std::unique_ptr<bgf::Board<char>> Infinity_Game::clone() const {
     return std::make_unique<Infinity_Game>(*this);
 }
