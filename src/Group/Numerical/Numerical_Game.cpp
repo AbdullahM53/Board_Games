@@ -5,8 +5,6 @@
 
 // ==================== NumericalBoard ====================
 
-std::set<int> NumericalBoard::used_numbers;
-
 NumericalBoard::NumericalBoard()
     : bgf::Board<int>(3, 3, BLANK) {
 }
@@ -185,50 +183,50 @@ std::array<std::shared_ptr<bgf::Player<int>>, 2> NumericalConsoleUI::setup_playe
         };
 
     return {
-        create_player("Player odd", 2),
-        create_player("Player even", 1)
+        create_player("Player odd", 1),
+        create_player("Player even", 2)
     };
 }
 
 std::optional<bgf::Move<int>> NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
-    int x, y;
-	std::cout << "\n" << player.get_name() << " (" << (player.get_symbol() == 2 ? "Odd" : "Even")
-        << "), enter x and y (0 to 2) ";
+    bool is_odd = (player.get_symbol() == 1);
 
+    std::cout << "\n" << player.get_name() << " (" << (is_odd ? "Odd" : "Even")
+              << "), enter x and y (0 to 2): ";
+
+    int x, y;
     while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         std::cout << "Invalid input. Please enter two numbers between 0 and 2: ";
     }
 
-    if (player.get_symbol() == 2) {
-        std::cout << "Choose an odd number from the available numbers: [";
-        bool first = true;
-        for (int i = 1; i <= 9; i += 2) {
-            if (NumericalBoard::used_numbers.count(i) == 0) {
-                if (!first) std::cout << ", ";
-                std::cout << i;
-                first = false;
-            }
-        }
-        std::cout << "]\n";
+    // الأرقام المستخدمة بنجيبها من البورد نفسه
+    std::set<int> used;
+    if (const bgf::Board<int>* b = player.get_board_ptr()) {
+        for (const auto& row : b->get_board_matrix())
+            for (int v : row)
+                if (v != 0) used.insert(v);
     }
-    else {
-        std::cout << "Choose an even number from the available numbers: [";
-        bool first = true;
-        for (int i = 2; i <= 8; i += 2) {
-            if (NumericalBoard::used_numbers.count(i) == 0) {
-                if (!first) std::cout << ", ";
-                std::cout << i;
-                first = false;
-            }
+
+    std::cout << "Choose " << (is_odd ? "an odd" : "an even")
+              << " number from the available numbers: [";
+    bool first = true;
+    for (int i = (is_odd ? 1 : 2); i <= 9; i += 2) {
+        if (!used.count(i)) {
+            if (!first) std::cout << ", ";
+            std::cout << i;
+            first = false;
         }
-        std::cout << "]\n";
     }
+    std::cout << "]\n";
 
     int number;
-
-    std::cin >> number;
+    while (!(std::cin >> number)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid number, try again: ";
+    }
 
     return bgf::Move<int>(x, y, number);
 }

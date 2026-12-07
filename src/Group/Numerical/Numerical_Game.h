@@ -8,7 +8,7 @@
 class NumericalBoard : public bgf::Board<int> {
 protected:
     static constexpr int BLANK = 0;
-    static std::set<int> used_numbers;
+    std::set<int> used_numbers;
 
 public:
     NumericalBoard();
@@ -35,7 +35,7 @@ public:
     std::optional<bgf::Move<int>> choose_move() override;
 };
 
-class NumericalConsoleUI : public bgf::ConsoleUI<int> , NumericalBoard{
+class NumericalConsoleUI : public bgf::ConsoleUI<int> {
 public:
     NumericalConsoleUI();
 

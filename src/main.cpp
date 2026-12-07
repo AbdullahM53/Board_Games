@@ -8,7 +8,7 @@
 // #include "Diamond_Game.h"
 // #include "XO4x4_Game.h"
 // #include "Pyramid_Game.h"
-#include "Numerical_game.h"
+#include "Numerical_Game.h"
 #include <iostream>
 #include <limits>
 #include <memory>
