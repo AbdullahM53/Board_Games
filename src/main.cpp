@@ -9,6 +9,7 @@
 // #include "XO4x4_Game.h"
 // #include "Pyramid_Game.h"
 #include "Numerical_Game.h"
+#include "Infinity_Game.h"
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -39,6 +40,7 @@ void print_menu()
               << "  8. 4x4 Moving Tic-Tac-Toe\n"
               << "  9. Pyramid Tic-Tac-Toe\n"
 		      << "  10. Numerical Tic-Tac-Toe\n"
+              << "  11. Infinity Tic-Tac-Toe\n"
               << "  0. Exit\n"
               << "========================================\n"
               << "Choose a game: ";
@@ -99,6 +101,9 @@ int main()
         */
         case 10:
             launch_game<int, NumericalBoard, NumericalConsoleUI>();
+            break;
+        case 11: 
+            launch_game<char, Infinity_Game, InfinityConsoleUI>(); 
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";

@@ -10,15 +10,16 @@
 
 class Infinity_Game : public bgf::Board<char> {
 private:
-    bool check_game_over(const bgf::Player<char>& player) const;
+
 
     static constexpr char BLANK = ' ';
 
-    bool remove_oldest_mark(int n_moves, const bgf::Player<char>& player);
+    void remove_oldest_mark();
+	bool has_line(char s) const;
+	static constexpr size_t MAX_MARKS = 6;
 
     std::map<int, std::pair<int, int>> number_positions;
 
-    int oldest_mark = 1; 
 public:
     Infinity_Game();
 
@@ -41,4 +42,12 @@ private:
 public:
     InfinityMinimaxPlayer(std::string name, char symbol);
     std::optional<bgf::Move<char>> choose_move() override;
+};
+
+class InfinityConsoleUI : public bgf::ConsoleUI<char> {
+public:
+    InfinityConsoleUI();
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
 };
