@@ -4,12 +4,8 @@
 #include <limits>
 #include <map>
 
-<<<<<<< HEAD
-//==================== Infinity_Game_Board ====================
-=======
-// ==================== Infinity_Game (Board) ====================
 
->>>>>>> 2795c9b (Implement Infinity Tic-Tac-Toe Minimax AI)
+// ==================== Infinity_Game (Board) ====================
 Infinity_Game::Infinity_Game()
     : bgf::Board<char>(3, 3, BLANK) {
 }
