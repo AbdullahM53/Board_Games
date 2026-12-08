@@ -39,8 +39,8 @@ void print_menu()
               << "  7. Diamond Tic-Tac-Toe\n"
               << "  8. 4x4 Moving Tic-Tac-Toe\n"
               << "  9. Pyramid Tic-Tac-Toe\n"
-		      << "  10. Numerical Tic-Tac-Toe\n"
-              << "  11. Infinity Tic-Tac-Toe\n"
+		      << " 10. Numerical Tic-Tac-Toe\n"
+              << " 11. Infinity Tic-Tac-Toe\n"
               << "  0. Exit\n"
               << "========================================\n"
               << "Choose a game: ";
