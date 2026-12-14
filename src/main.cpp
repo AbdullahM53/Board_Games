@@ -2,7 +2,7 @@
 #include "XO/XO_Game.h"
 // #include "SUS_Game.h"
 // #include "FourInARow_Game.h"
-// #include "XO5x5_Game.h"
+#include "XO5x5_Game.h"
 #include "WordXO_Game.h"
 #include "Individual/Misere/Misere_Game.h"
 #include "Diamond_Game.h"
@@ -78,10 +78,12 @@ int main()
         case 3:
             launch_game<char, FourInARowBoard, FourInARowConsoleUI>();
             break;
+        
+        */
         case 4:
             launch_game<char, XO5x5Board, XO5x5ConsoleUI>();
             break;
-        */
+        
         case 5:
             launch_game<char, WordXOBoard, WordXOConsoleUI>();
             break;
