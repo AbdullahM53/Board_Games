@@ -5,7 +5,7 @@
 // #include "XO5x5_Game.h"
 #include "WordXO_Game.h"
 #include "Individual/Misere/Misere_Game.h"
-// #include "Diamond_Game.h"
+#include "Diamond_Game.h"
 // #include "XO4x4_Game.h"
 // #include "Pyramid_Game.h"
 #include "Numerical_Game.h"
@@ -89,10 +89,12 @@ int main()
         case 6:
             launch_game<char, MisereBoard, MisereConsoleUI>();
             break;
-        /*
+        
         case 7:
             launch_game<char, DiamondBoard, DiamondConsoleUI>();
             break;
+
+        /*
         case 8:
             launch_game<char, XO4x4Board, XO4x4ConsoleUI>();
             break;
