@@ -1,77 +1,70 @@
-#define NOMINMAX
-#include <windows.h>
-#include <filesystem>
-#include <memory>
-#include <string>
 #include "webview/webview.h"
 #include "GuiBridge.h"
+#include <filesystem>
+#include <string>
+
+#ifdef _WIN32
+#include <windows.h>
+#elif __APPLE__
+#include <mach-o/dyld.h>
+#include <climits>
+#endif
 
 namespace fs = std::filesystem;
 
-static std::string get_web_entry_url() {
-    wchar_t exe_path[MAX_PATH];
-    GetModuleFileNameW(nullptr, exe_path, MAX_PATH);
-    fs::path dir = fs::path(exe_path).parent_path();
-    fs::path html_file = dir / "web" / "index.html";
-
-    // Fallback during development if running from a nested build folder
-    if (!fs::exists(html_file)) {
-        fs::path dev_path = fs::current_path() / "src" / "GUI" / "web" / "index.html";
-        if (fs::exists(dev_path)) html_file = dev_path;
+static fs::path get_exe_dir() {
+#ifdef _WIN32
+    char buf[MAX_PATH];
+    GetModuleFileNameA(nullptr, buf, MAX_PATH);
+    return fs::path(buf).parent_path();
+#elif __APPLE__
+    char buf[PATH_MAX];
+    uint32_t size = sizeof(buf);
+    if (_NSGetExecutablePath(buf, &size) == 0) {
+        return fs::weakly_canonical(fs::path(buf)).parent_path();
     }
-
-    std::string uri = "file:///" + html_file.generic_string();
-    return uri;
+    return fs::current_path();
+#else
+    return fs::current_path();
+#endif
 }
 
+#ifdef _WIN32
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
-    try {
-        webview::webview w(true, nullptr);
-        w.set_title("FCAI BoardGame Suite — Arena & Voice Workstation");
-        w.set_size(1360, 820, WEBVIEW_HINT_NONE);
+#else
+int main() {
+#endif
+    fs::path exeDir = get_exe_dir();
+    fs::current_path(exeDir);
 
-        auto bridge = std::make_shared<GuiBridge>();
+    GuiBridge bridge;
+    webview::webview w(false, nullptr);
+    w.set_title("FCAI BoardGame Suite — Arena Workstation");
+    w.set_size(1340, 820, WEBVIEW_HINT_NONE);
 
-        w.bind("cpp_start_session", [bridge](const std::string& req) -> std::string {
-            auto arr = nlohmann::json::parse(req);
-            std::string arg = arr.empty() ? "{}" : arr[0].get<std::string>();
-            return bridge->start_session(arg);
-        });
+    w.bind("cpp_start_session", [&](const std::string& req) -> std::string {
+        auto arr = nlohmann::json::parse(req);
+        return bridge.start_session(arr[0].get<std::string>());
+    });
 
-        w.bind("cpp_submit_move", [bridge](const std::string& req) -> std::string {
-            auto arr = nlohmann::json::parse(req);
-            std::string arg = arr.empty() ? "{}" : arr[0].get<std::string>();
-            return bridge->submit_move(arg);
-        });
+    w.bind("cpp_submit_move", [&](const std::string& req) -> std::string {
+        auto arr = nlohmann::json::parse(req);
+        return bridge.submit_move(arr[0].get<std::string>());
+    });
 
-        w.bind("cpp_remote_move", [bridge](const std::string& req) -> std::string {
-            auto arr = nlohmann::json::parse(req);
-            std::string arg = arr.empty() ? "{}" : arr[0].get<std::string>();
-            return bridge->apply_remote_move(arg);
-        });
+    w.bind("cpp_ai_lifeline", [&](const std::string& req) -> std::string {
+        auto arr = nlohmann::json::parse(req);
+        return bridge.ai_lifeline(arr[0].get<std::string>());
+    });
 
-        w.bind("cpp_ai_lifeline", [bridge](const std::string& req) -> std::string {
-            auto arr = nlohmann::json::parse(req);
-            std::string arg = arr.empty() ? "{}" : arr[0].get<std::string>();
-            return bridge->use_ai_lifeline(arg);
-        });
+    w.bind("cpp_jump_history", [&](const std::string& req) -> std::string {
+        auto arr = nlohmann::json::parse(req);
+        return bridge.jump_history(arr[0].get<std::string>());
+    });
 
-        w.bind("cpp_jump_history", [bridge](const std::string& req) -> std::string {
-            auto arr = nlohmann::json::parse(req);
-            std::string arg = arr.empty() ? "{}" : arr[0].get<std::string>();
-            return bridge->jump_to_history(arg);
-        });
-
-        w.bind("cpp_get_state", [bridge](const std::string&) -> std::string {
-            return bridge->get_state();
-        });
-
-        w.navigate(get_web_entry_url());
-        w.run();
-    }
-    catch (const std::exception& e) {
-        MessageBoxA(nullptr, e.what(), "BoardGameSuite Error", MB_ICONERROR | MB_OK);
-        return 1;
-    }
+    fs::path htmlPath = exeDir / "web" / "index.html";
+    std::string url = "file:///" + htmlPath.generic_string();
+    w.navigate(url);
+    w.run();
     return 0;
 }
