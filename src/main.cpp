@@ -68,39 +68,32 @@ int main()
 
         switch (choice)
         {
-        /*
-        case 1:
-            launch_game<char, SUSBoard, SUSConsoleUI>();
-            break;
-        case 2:
-            launch_game<char, SUSBoard, SUSConsoleUI>();
-            break;
-			*/
+            /*
+            case 1:
+                launch_game<char, SUSBoard, SUSConsoleUI>();
+                break;
+                */
         case 3:
             launch_game<char, FourInARowBoard, FourInARowConsoleUI>();
             break;
-        
+
         case 2:
             launch_game<char, FourInARowBoard, FourInARowConsoleUI>();
             break;
-        
+
         case 4:
             launch_game<char, XO5x5Board, XO5x5ConsoleUI>();
             break;
-        
-        case 4:
-            launch_game<char, WordXOBoard, WordXOConsoleUI>();
-            break;
-        
+
         case 5:
             launch_game<char, MisereBoard, MisereConsoleUI>();
             break;
-        
+
         case 6:
             launch_game<char, DiamondBoard, DiamondConsoleUI>();
             break;
 
-        
+
         case 7:
             launch_game<char, XO4x4Board, XO4x4ConsoleUI>();
             break;
@@ -113,12 +106,12 @@ int main()
             launch_game<int, NumericalBoard, NumericalConsoleUI>();
             break;
 
-        case 10: 
-            launch_game<char, Infinity_Game, InfinityConsoleUI>(); 
+        case 10:
+            launch_game<char, Infinity_Game, InfinityConsoleUI>();
             break;
 
-        case 11: 
-            launch_game<char, MemoryBoard, MemoryConsoleUI>(); 
+        case 11:
+            launch_game<char, MemoryBoard, MemoryConsoleUI>();
             break;
 
         default:
