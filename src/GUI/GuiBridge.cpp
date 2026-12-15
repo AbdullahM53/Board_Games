@@ -8,6 +8,7 @@
 #include "Memory_Game.h"
 #include "Infinity_Game.h"
 #include "Numerical_Game.h"
+#include "FourInARow_Game.h"
 #include <algorithm>
 #include <cmath>
 
@@ -118,6 +119,10 @@ public:
 // ==================== GuiBridge Implementation ====================
 
 std::shared_ptr<bgf::Board<char>> GuiBridge::create_board_by_id(const std::string& game_id, int& out_r, int& out_c) {
+    if (game_id == "fourinarow") {
+        out_r = 6; out_c = 7;
+        return std::make_shared<FourInARowBoard>();
+    }
     if (game_id == "numerical") {
         out_r = 3; out_c = 3;
         return std::make_shared<NumericalCharAdapterBoard>();
@@ -160,6 +165,7 @@ std::shared_ptr<bgf::Board<char>> GuiBridge::create_board_by_id(const std::strin
 }
 
 std::shared_ptr<bgf::Player<char>> GuiBridge::create_ai_player(const std::string& game_id, const std::string& name, char sym) {
+    if (game_id == "fourinarow") return std::make_shared<FourInARowAI>(name, sym);
     if (game_id == "numerical") return std::make_shared<NumericalCharAIPlayer>(name, sym);
     if (game_id == "word")      return std::make_shared<WordXOAIPlayer>(name, sym);
     if (game_id == "diamond")   return std::make_shared<DiamondAIPlayer>(name, sym);
@@ -419,3 +425,4 @@ std::string GuiBridge::jump_to_history(const std::string& json_args) {
 std::string GuiBridge::get_state() {
     return serialize_state().dump();
 }
+
