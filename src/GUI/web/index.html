@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FCAI BoardGame Suite — Arena Workstation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">XO</div>
+        <div>
+          <h1>BoardGame Suite <span class="badge">WORKSTATION</span></h1>
+          <p>C++ APIE Engine • Dual-Board Chaos • AI Shoutcaster • Time-Travel</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="input-pill">
+          <span>👤</span>
+          <input id="playerName" type="text" value="ABDULLAH" placeholder="Player 1 Name" />
+        </div>
+        <button id="btnShoutcaster" class="pill-btn active" title="Toggle AI Voice Commentary">🎙️ AI Caster: ON</button>
+        <button id="btnDualMode" class="pill-btn" title="Play Two Different Boards Simultaneously">⚡ Dual-Board: OFF</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left-panel">
+        <div class="panel-section">
+          <h3>🎮 Select Game (Board 1)</h3>
+          <div id="gameGrid1" class="game-grid"></div>
+        </div>
+
+        <div id="game2Section" class="panel-section hidden">
+          <h3>🔥 Select Chaos Game (Board 2)</h3>
+          <div id="gameGrid2" class="game-grid"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3>⚔️ Game Mode</h3>
+          <div class="mode-tabs">
+            <button class="mode-btn active" data-mode="ai">🤖 vs Smart AI</button>
+            <button class="mode-btn" data-mode="local">👥 2 Players</button>
+          </div>
+
+          <button id="btnStartMatch" class="start-btn">▶ Launch Match</button>
+        </div>
+      </aside>
+
+      <section class="panel center-panel">
+        <div class="arena-header">
+          <div id="turnBanner" class="turn-banner">Ready — Select a game and click Launch</div>
+          <div class="powerups">
+            <button id="btnAiLifeline" class="power-btn" title="Let Minimax AI play your current move">🧠 AI Lifeline</button>
+            <button id="btnFreeze" class="power-btn" title="Trigger Sudden Death / Pressure effect">❄️ Pressure</button>
+          </div>
+        </div>
+
+        <div class="winbar-container">
+          <span class="x-label">X <b id="probX">50%</b></span>
+          <div class="winbar-track">
+            <div id="winbarFill" class="winbar-fill" style="width: 50%;"></div>
+          </div>
+          <span class="o-label"><b id="probO">50%</b> O</span>
+        </div>
+
+        <div id="boardsStage" class="boards-stage"></div>
+
+        <div class="timeline-bar">
+          <span>⏪ Time-Travel:</span>
+          <input id="timelineSlider" type="range" min="0" max="0" value="0" />
+          <span id="timelineLabel">Move 0 / 0</span>
+        </div>
+      </section>
+
+      <aside class="panel right-panel">
+        <div class="panel-section">
+          <h3>🏆 Match Players</h3>
+          <div class="voice-cards">
+            <div class="voice-card speaking">
+              <div class="avatar x-av">X</div>
+              <div class="v-info">
+                <strong id="localPlayerLabel">ABDULLAH (Player X)</strong>
+                <small>Active Challenger</small>
+              </div>
+              <span class="live-dot"></span>
+            </div>
+
+            <div class="voice-card">
+              <div class="avatar o-av">O</div>
+              <div class="v-info">
+                <strong id="secondPlayerLabel">Smart Minimax AI (O)</strong>
+                <small id="secondPlayerSub">AI Engine Ready</small>
+              </div>
+              <span class="live-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section chat-section">
+          <h3>🎙️ AI Shoutcaster & Match Log</h3>
+          <div id="chatMessages" class="chat-feed"></div>
+          <div class="chat-input-row">
+            <input id="chatInput" type="text" placeholder="Add match note..." />
+            <button id="btnSendChat" class="action-btn primary">Log</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

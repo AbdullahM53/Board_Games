@@ -3,9 +3,9 @@
 #include <memory>
 #include <string>
 
-// Unchanged framework and game files
+// Framework and Memory XO game files
 #include "BoardGame_Framework.h"
-#include "XO_Game.h"
+#include "Memory_Game.h"
 
 // UI Handles
 HWND g_cells[3][3];
@@ -22,8 +22,9 @@ void UpdateScreen(HWND hwnd) {
         for (int c = 0; c < 3; ++c) {
             char label[2] = { board[r][c], '\0' };
             SetWindowTextA(g_cells[r][c], label);
+
+
             // Keep cells enabled so Windows draws X and O in solid black instead of gray
-            // (Your framework's submit_move() already ignores clicks on occupied cells)
             EnableWindow(g_cells[r][c], !isOver);
         }
     }
@@ -41,12 +42,12 @@ void UpdateScreen(HWND hwnd) {
 
 // Start a new game (vsAI = true for Human vs Minimax, false for 2 Humans)
 void StartGame(HWND hwnd, bool vsAI) {
-    auto board = std::make_shared<XOBoard>();
+    auto board = std::make_shared<MemoryBoard>();
     auto p1 = std::make_shared<bgf::Player<char>>("Player X", 'X', bgf::PlayerType::HUMAN);
 
     std::shared_ptr<bgf::Player<char>> p2;
     if (vsAI)
-        p2 = std::make_shared<XOMinimaxPlayer>("Smart AI", 'O');
+        p2 = std::make_shared<MemoryMinimaxPlayer>("Smart AI", 'O');
     else
         p2 = std::make_shared<bgf::Player<char>>("Player O", 'O', bgf::PlayerType::HUMAN);
 
@@ -122,11 +123,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int nCmdShow) {
     WNDCLASSA wc = {};
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = hInstance;
-    wc.lpszClassName = "XOWindow";
+    wc.lpszClassName = "MemoryXOWindow";
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     RegisterClassA(&wc);
 
-    HWND hwnd = CreateWindowA("XOWindow", "X-O Game",
+    HWND hwnd = CreateWindowA("MemoryXOWindow", "Memory X-O Game",
         WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX,
         CW_USEDEFAULT, CW_USEDEFAULT, 365, 465,
         nullptr, nullptr, hInstance, nullptr);

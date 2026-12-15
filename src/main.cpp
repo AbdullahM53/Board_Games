@@ -1,5 +1,4 @@
 #include "BoardGame_Framework.h"
-#include "XO/XO_Game.h"
 // #include "SUS_Game.h"
 #include "FourInARow_Game.h"
 #include "XO5x5_Game.h"
@@ -7,9 +6,10 @@
 #include "Individual/Misere/Misere_Game.h"
 #include "Diamond_Game.h"
 #include "XO4x4_Game.h"
-// #include "Pyramid_Game.h"
+#include "Pyramid_Game.h"
 #include "Numerical_Game.h"
 #include "Infinity_Game.h"
+#include "Memory_Game.h"
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -68,10 +68,10 @@ int main()
 
         switch (choice)
         {
-        case 1:
-            launch_game<char, XOBoard, XOConsoleUI>();
-            break;
         /*
+        case 1:
+            launch_game<char, SUSBoard, SUSConsoleUI>();
+            break;
         case 2:
             launch_game<char, SUSBoard, SUSConsoleUI>();
             break;
@@ -80,38 +80,47 @@ int main()
             launch_game<char, FourInARowBoard, FourInARowConsoleUI>();
             break;
         
-       
+        case 2:
+            launch_game<char, FourInARowBoard, FourInARowConsoleUI>();
+            break;
+        
         case 4:
             launch_game<char, XO5x5Board, XO5x5ConsoleUI>();
             break;
         
-        case 5:
+        case 4:
             launch_game<char, WordXOBoard, WordXOConsoleUI>();
             break;
         
-        case 6:
+        case 5:
             launch_game<char, MisereBoard, MisereConsoleUI>();
             break;
         
-        case 7:
+        case 6:
             launch_game<char, DiamondBoard, DiamondConsoleUI>();
             break;
 
         
-        case 8:
+        case 7:
             launch_game<char, XO4x4Board, XO4x4ConsoleUI>();
             break;
-        /*
-        case 9:
+
+        case 8:
             launch_game<char, PyramidBoard, PyramidConsoleUI>();
             break;
-        */
-        case 10:
+
+        case 9:
             launch_game<int, NumericalBoard, NumericalConsoleUI>();
             break;
-        case 11: 
+
+        case 10: 
             launch_game<char, Infinity_Game, InfinityConsoleUI>(); 
             break;
+
+        case 11: 
+            launch_game<char, MemoryBoard, MemoryConsoleUI>(); 
+            break;
+
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;
