@@ -1,21 +1,21 @@
 const GAMES = [
-  { id: "xo", icon: "X O", title: "Classic XO" },
+  { id: "memory", icon: "? X", title: "Memory XO" },
   { id: "word", icon: "C A T", title: "Word XO" },
   { id: "diamond", icon: "◆", title: "Diamond XO" },
   { id: "xo5x5", icon: "5×5", title: "5x5 Tic-Tac-Toe" },
-  { id: "memory", icon: "? X", title: "Memory XO" },
+  { id: "pyramid", icon: "▲", title: "Pyramid XO" },
   { id: "infinity", icon: "∞", title: "Infinity XO" },
-  { id: "misere", icon: "✕✕✕", title: "Misere XO" }
+  { id: "misere", icon: "✕✕✕", title: "Misere XO" },
+  { id: "xo4x4", icon: "4×4", title: "4x4 Moving XO" }
 ];
 
-let selectedGame1 = "xo";
+let selectedGame1 = "memory";
 let selectedGame2 = "word";
 let currentMode = "ai";
 let dualMode = false;
 let casterEnabled = true;
 let lastProbX = 50;
 
-// WebSocket & WebRTC state
 let ws = null;
 let roomId = null;
 let mySymbol = "X";
@@ -26,10 +26,10 @@ let deafened = false;
 
 const RTC_CONFIG = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
-// ==================== UI Initialization ====================
 function renderGameSelectors() {
   const g1 = document.getElementById("gameGrid1");
   const g2 = document.getElementById("gameGrid2");
+  if (!g1 || !g2) return;
   g1.innerHTML = "";
   g2.innerHTML = "";
 
@@ -50,6 +50,7 @@ function renderGameSelectors() {
 
 function addChat(sender, text, isCaster = false) {
   const feed = document.getElementById("chatMessages");
+  if (!feed) return;
   const div = document.createElement("div");
   div.className = "msg-item" + (isCaster ? " caster" : "");
   div.innerHTML = `<strong>${sender}:</strong> ${text}`;
@@ -68,10 +69,10 @@ function speakCaster(line) {
   }
 }
 
-// ==================== Render C++ Engine State ====================
 function renderState(stateJsonStr) {
   const state = typeof stateJsonStr === "string" ? JSON.parse(stateJsonStr) : stateJsonStr;
   const stage = document.getElementById("boardsStage");
+  if (!stage) return;
   stage.innerHTML = "";
 
   if (!state.boards || state.boards.length === 0) return;
@@ -112,7 +113,6 @@ function renderState(stateJsonStr) {
     stage.appendChild(wrapper);
   });
 
-  // Update primary board HUD
   const mainB = state.boards[state.active_slot || 0] || state.boards[0];
   const banner = document.getElementById("turnBanner");
   if (mainB.status === "IN_PROGRESS") {
@@ -122,7 +122,6 @@ function renderState(stateJsonStr) {
     speakCaster(mainB.status_message);
   }
 
-  // Update AI Win Probability Bar & Trigger Shoutcaster on big swings
   const probX = mainB.win_prob_x ?? 50;
   document.getElementById("probX").textContent = `${probX}%`;
   document.getElementById("probO").textContent = `${100 - probX}%`;
@@ -133,7 +132,6 @@ function renderState(stateJsonStr) {
   }
   lastProbX = probX;
 
-  // Update Time-Travel Slider
   const slider = document.getElementById("timelineSlider");
   slider.max = mainB.history_count || 0;
   slider.value = mainB.history_count || 0;
@@ -148,6 +146,11 @@ async function onCellClick(slotIdx, r, c, gameId) {
     symbol = letter.trim().toUpperCase()[0];
   }
 
+  if (typeof window.cpp_submit_move !== "function") {
+    addChat("System", "C++ Bridge not connected yet.");
+    return;
+  }
+
   const payload = JSON.stringify({ slot: slotIdx, x: r, y: c, symbol });
   const newState = await window.cpp_submit_move(payload);
   renderState(newState);
@@ -157,7 +160,6 @@ async function onCellClick(slotIdx, r, c, gameId) {
   }
 }
 
-// ==================== Online WebSocket & WebRTC Voice/Screen ====================
 function connectServer() {
   const url = document.getElementById("serverUrl").value.trim();
   if (ws && ws.readyState === WebSocket.OPEN) return Promise.resolve();
@@ -266,6 +268,11 @@ async function launchCppSession(modeOverride = null) {
   const p1 = document.getElementById("playerName").value.trim() || "Player X";
   document.getElementById("localVoiceName").textContent = `${p1} (You)`;
 
+  if (typeof window.cpp_start_session !== "function") {
+    addChat("System", "Waiting for C++ Engine...");
+    return;
+  }
+
   const args = JSON.stringify({
     game1: selectedGame1,
     game2: selectedGame2,
@@ -279,7 +286,6 @@ async function launchCppSession(modeOverride = null) {
   renderState(state);
 }
 
-// ==================== Event Listeners ====================
 window.addEventListener("DOMContentLoaded", () => {
   renderGameSelectors();
 
@@ -325,6 +331,7 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 
   document.getElementById("btnAiLifeline").onclick = async () => {
+    if (typeof window.cpp_ai_lifeline !== "function") return;
     const st = await window.cpp_ai_lifeline(JSON.stringify({ slot: 0 }));
     renderState(st);
     speakCaster("AI Lifeline deployed!");
@@ -336,6 +343,7 @@ window.addEventListener("DOMContentLoaded", () => {
   };
 
   document.getElementById("timelineSlider").oninput = async (e) => {
+    if (typeof window.cpp_jump_history !== "function") return;
     const step = parseInt(e.target.value, 10);
     const st = await window.cpp_jump_history(JSON.stringify({ slot: 0, step }));
     renderState(st);
@@ -387,6 +395,5 @@ window.addEventListener("DOMContentLoaded", () => {
     inp.value = "";
   };
 
-  // Start default game immediately on load
-  launchCppSession("ai");
+  setTimeout(() => launchCppSession("ai"), 150);
 });

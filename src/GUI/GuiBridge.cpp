@@ -1,11 +1,12 @@
 #include "GuiBridge.h"
-#include "XO/XO_Game.h"
-#include "Individual/WordXO/WordXO_Game.h"
-#include "Individual/Diamond/Diamond_Game.h"
-#include "Individual/XO5x5/XO5x5_Game.h"
+#include "WordXO_Game.h"
+#include "Diamond_Game.h"
+#include "XO5x5_Game.h"
 #include "Individual/Misere/Misere_Game.h"
-#include "Group/Memory/Memory_Game.h"
-#include "Group/Infinity/Infinity_Game.h"
+#include "XO4x4_Game.h"
+#include "Pyramid_Game.h"
+#include "Memory_Game.h"
+#include "Infinity_Game.h"
 #include <algorithm>
 #include <cmath>
 
@@ -36,10 +37,18 @@ std::shared_ptr<bgf::Board<char>> GuiBridge::create_board_by_id(const std::strin
         out_r = 3; out_c = 3;
         return std::make_shared<Infinity_Game>();
     }
+    if (game_id == "pyramid") {
+        out_r = 3; out_c = 5;
+        return std::make_shared<PyramidBoard>();
+    }
+    if (game_id == "xo4x4") {
+        out_r = 4; out_c = 4;
+        return std::make_shared<XO4x4Board>();
+    }
 
-    // Default: Classic XO
+    // Default: Memory XO (3x3)
     out_r = 3; out_c = 3;
-    return std::make_shared<XOBoard>();
+    return std::make_shared<MemoryBoard>();
 }
 
 std::shared_ptr<bgf::Player<char>> GuiBridge::create_ai_player(const std::string& game_id, const std::string& name, char sym) {
@@ -47,7 +56,7 @@ std::shared_ptr<bgf::Player<char>> GuiBridge::create_ai_player(const std::string
     if (game_id == "diamond") return std::make_shared<DiamondAIPlayer>(name, sym);
     if (game_id == "xo5x5") return std::make_shared<XO5x5AIPlayer>(name, sym);
     if (game_id == "memory") return std::make_shared<MemoryMinimaxPlayer>(name, sym);
-    return std::make_shared<XOMinimaxPlayer>(name, sym);
+    return std::make_shared<bgf::RandomPlayer<char>>(name, sym);
 }
 
 int GuiBridge::estimate_win_probability(const BoardSlot& slot) const {
@@ -62,7 +71,6 @@ int GuiBridge::estimate_win_probability(const BoardSlot& slot) const {
     }
     if (status == bgf::GameStatus::DRAW) return 50;
 
-    // Heuristic evaluation of board advantage for X vs O (returns 5..95)
     int x_score = 0, o_score = 0;
     const auto& mat = slot.board->get_board_matrix();
     int r_cnt = static_cast<int>(mat.size());
@@ -115,6 +123,8 @@ nlohmann::json GuiBridge::serialize_state() const {
                     bool valid_cell = true;
                     if (s.game_id == "diamond") {
                         valid_cell = DiamondBoard::is_diamond_cell(r, c);
+                    } else if (s.game_id == "pyramid") {
+                        valid_cell = (std::abs(c - 2) <= r);
                     }
                     row_arr.push_back({
                         {"val", std::string(1, disp[r][c])},
@@ -135,9 +145,9 @@ std::string GuiBridge::start_session(const std::string& json_args) {
     auto args = json::parse(json_args, nullptr, false);
     if (args.is_discarded()) return serialize_state().dump();
 
-    std::string g1 = args.value("game1", "xo");
+    std::string g1 = args.value("game1", "memory");
     std::string g2 = args.value("game2", "word");
-    std::string mode = args.value("mode", "ai"); // "ai", "local", "online"
+    std::string mode = args.value("mode", "ai");
     dual_mode = args.value("dual", false);
     online_mode = (mode == "online");
     local_symbol = args.value("local_symbol", "X")[0];
@@ -203,15 +213,11 @@ std::string GuiBridge::submit_move(const std::string& json_args) {
         slot.history.push_back(mv);
         active_slot = slot_idx;
 
-        // If playing vs AI and game is still running, let AI respond immediately
         if (slot.engine->get_status() == bgf::GameStatus::IN_PROGRESS &&
             slot.engine->get_current_player().get_type() != bgf::PlayerType::HUMAN) {
-            int before_moves = slot.board->get_n_moves();
             if (slot.engine->step_ai()) {
-                // Record AI move in history if board supports tracking
                 slot.history.emplace_back(-1, -1, 'O');
             }
-            (void)before_moves;
         }
     }
 
@@ -271,7 +277,6 @@ std::string GuiBridge::jump_to_history(const std::string& json_args) {
     auto& slot = slots[slot_idx];
     target_step = std::clamp(target_step, 0, static_cast<int>(slot.history.size()));
 
-    // Rebuild board up to target_step for What-If branching
     std::vector<bgf::Move<char>> saved_moves(slot.history.begin(), slot.history.begin() + target_step);
     slot.board = create_board_by_id(slot.game_id, slot.rows, slot.cols);
     auto p1 = std::make_shared<bgf::Player<char>>("Player X", 'X', bgf::PlayerType::HUMAN);

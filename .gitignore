@@ -4,3 +4,6 @@ out/
 *.exe
 *.obj
 *.o
+
+build/
+**/node_modules/
