@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FCAI BoardGame Suite — Arena & Voice Workstation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">XO</div>
+        <div>
+          <h1>BoardGame Suite <span class="badge">WORKSTATION</span></h1>
+          <p>C++ APIE Engine • Dual-Board Chaos • AI Shoutcaster • WebRTC Voice</p>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="input-pill">
+          <span>👤</span>
+          <input id="playerName" type="text" value="ABDULLAH" placeholder="Your Name" />
+        </div>
+        <button id="btnShoutcaster" class="pill-btn active" title="Toggle AI Voice Commentary">🎙️ AI Caster: ON</button>
+        <button id="btnDualMode" class="pill-btn" title="Play Two Different Boards Simultaneously">⚡ Dual-Board: OFF</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Game Library & Online Matchmaking -->
+      <aside class="panel left-panel">
+        <div class="panel-section">
+          <h3>🎮 Select Game (Board 1)</h3>
+          <div id="gameGrid1" class="game-grid"></div>
+        </div>
+
+        <div id="game2Section" class="panel-section hidden">
+          <h3>🔥 Select Chaos Game (Board 2)</h3>
+          <div id="gameGrid2" class="game-grid"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3>🌐 Matchmaking & Mode</h3>
+          <div class="mode-tabs">
+            <button class="mode-btn active" data-mode="ai">🤖 vs Smart AI</button>
+            <button class="mode-btn" data-mode="local">👥 2 Players</button>
+            <button class="mode-btn" data-mode="online">🌍 Online</button>
+          </div>
+
+          <div id="onlineControls" class="online-box hidden">
+            <input id="serverUrl" type="text" value="ws://localhost:8080" placeholder="Server WS URL" />
+            <div class="row-btns">
+              <button id="btnCreateRoom" class="action-btn primary">Create Room</button>
+              <button id="btnRandomMatch" class="action-btn accent">Random Match</button>
+            </div>
+            <div class="join-row">
+              <input id="roomCodeInput" type="text" maxlength="6" placeholder="#Room ID" />
+              <button id="btnJoinRoom" class="action-btn">Join</button>
+            </div>
+            <div id="roomStatus" class="room-status">Offline — Local Mode</div>
+          </div>
+
+          <button id="btnStartMatch" class="start-btn">▶ Launch Match</button>
+        </div>
+      </aside>
+
+      <!-- Center Column: The Arena & Time-Travel -->
+      <section class="panel center-panel">
+        <div class="arena-header">
+          <div id="turnBanner" class="turn-banner">Ready — Select a game and click Launch</div>
+          <div class="powerups">
+            <button id="btnAiLifeline" class="power-btn" title="Let Minimax AI play your current move">🧠 AI Lifeline</button>
+            <button id="btnFreeze" class="power-btn" title="Trigger Sudden Death / Pressure effect">❄️ Pressure</button>
+          </div>
+        </div>
+
+        <!-- AI Win Probability Bar -->
+        <div class="winbar-container">
+          <span class="x-label">X <b id="probX">50%</b></span>
+          <div class="winbar-track">
+            <div id="winbarFill" class="winbar-fill" style="width: 50%;"></div>
+          </div>
+          <span class="o-label"><b id="probO">50%</b> O</span>
+        </div>
+
+        <!-- Dynamic Boards Container (1 or 2 boards side-by-side) -->
+        <div id="boardsStage" class="boards-stage"></div>
+
+        <!-- Screen Share Video Preview (Hidden unless active) -->
+        <div id="screenShareBox" class="screenshare-box hidden">
+          <div class="ss-header">
+            <span>🖥️ Live Workspace Screen Share</span>
+            <button id="btnCloseScreen" class="mini-btn">Hide</button>
+          </div>
+          <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+
+        <!-- Time-Travel Replay & What-If Timeline -->
+        <div class="timeline-bar">
+          <span>⏪ Time-Travel:</span>
+          <input id="timelineSlider" type="range" min="0" max="0" value="0" />
+          <span id="timelineLabel">Move 0 / 0</span>
+        </div>
+      </section>
+
+      <!-- Right Column: Discord-Style Voice, Screen Share & Chat -->
+      <aside class="panel right-panel">
+        <div class="panel-section">
+          <h3>🎧 Voice & Screen Channel</h3>
+          <div class="voice-cards">
+            <div id="localVoiceCard" class="voice-card">
+              <div class="avatar x-av">X</div>
+              <div class="v-info">
+                <strong id="localVoiceName">ABDULLAH (You)</strong>
+                <small id="localVoiceState">Mic Ready</small>
+              </div>
+              <span class="live-dot"></span>
+            </div>
+
+            <div id="remoteVoiceCard" class="voice-card">
+              <div class="avatar o-av">O</div>
+              <div class="v-info">
+                <strong id="remoteVoiceName">Opponent / AI</strong>
+                <small id="remoteVoiceState">Waiting...</small>
+              </div>
+              <span class="live-dot"></span>
+            </div>
+          </div>
+
+          <div class="discord-dock">
+            <button id="btnMic" class="dock-btn active" title="Toggle Microphone">
