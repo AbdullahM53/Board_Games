@@ -193,3 +193,5 @@ body {
 .mini-btn { background: #ef4444; border: none; color: white; padding: 2px 8px; border-radius: 4px; cursor: pointer; }
 
 .hidden { display: none !important; }
+.cell.invalid { visibility: hidden; pointer-events: none; }
+

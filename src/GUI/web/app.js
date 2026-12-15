@@ -1,4 +1,5 @@
 ﻿const GAMES = [
+  { id: "numerical", icon: "1 5 9", title: "Numerical XO" },
   { id: "memory", icon: "? X", title: "Memory XO" },
   { id: "word", icon: "C A T", title: "Word XO" },
   { id: "diamond", icon: "◆", title: "Diamond XO" },
@@ -9,12 +10,13 @@
   { id: "xo4x4", icon: "4×4", title: "4x4 Moving XO" }
 ];
 
-let selectedGame1 = "memory";
+let selectedGame1 = "numerical";
 let selectedGame2 = "word";
 let currentMode = "ai";
 let dualMode = false;
 let casterEnabled = true;
 let lastProbX = 50;
+let selectedOrigin = null; // For 4x4 Moving XO: { slot, r, c }
 
 function renderGameSelectors() {
   const g1 = document.getElementById("gameGrid1");
@@ -74,7 +76,8 @@ function renderState(stateJsonStr) {
 
     const title = document.createElement("div");
     title.className = "board-title";
-    title.textContent = `Board ${idx + 1}: ${b.game_id.toUpperCase()} (${b.status})`;
+    title.textContent = `Board ${idx + 1}: ${b.game_id.toUpperCase()} (${b.status})` +
+      (b.extra_info ? ` • ${b.extra_info}` : "");
     wrapper.appendChild(title);
 
     const grid = document.createElement("div");
@@ -89,12 +92,19 @@ function renderState(stateJsonStr) {
         div.style.width = `${cellSize}px`;
         div.style.height = `${cellSize}px`;
 
-        if (cell.val === "X") div.classList.add("sym-X");
-        else if (cell.val === "O") div.classList.add("sym-O");
+        if (selectedOrigin && selectedOrigin.slot === idx && selectedOrigin.r === r && selectedOrigin.c === c) {
+          div.style.outline = "3px solid #f59e0b";
+          div.style.background = "rgba(245, 158, 11, 0.25)";
+        }
+
+        if (cell.val === "X" || ["1","3","5","7","9"].includes(cell.val)) div.classList.add("sym-X");
+        else if (cell.val === "O" || ["2","4","6","8"].includes(cell.val)) div.classList.add("sym-O");
         else if (cell.val === "?") div.classList.add("sym-Q");
 
         div.textContent = cell.val === " " ? "" : cell.val;
-        div.onclick = () => onCellClick(idx, r, c, b.game_id);
+        if (cell.valid) {
+          div.onclick = () => onCellClick(idx, r, c, b, state);
+        }
         grid.appendChild(div);
       });
     });
@@ -105,8 +115,16 @@ function renderState(stateJsonStr) {
 
   const mainB = state.boards[state.active_slot || 0] || state.boards[0];
   const banner = document.getElementById("turnBanner");
-  if (mainB.status === "IN_PROGRESS") {
-    banner.textContent = `Turn: ${mainB.turn_name} (${mainB.turn_symbol})`;
+  if (state.boards.length > 1) {
+    banner.textContent = state.boards.map((b, i) =>
+      `B${i+1}: ${b.status === "IN_PROGRESS" ? b.turn_name + " (" + b.turn_symbol + ")" : b.status_message}`
+    ).join("  |  ");
+  } else if (mainB.status === "IN_PROGRESS") {
+    let hint = "";
+    if (mainB.game_id === "xo4x4") hint = " — Click your piece, then an adjacent empty cell";
+    else if (mainB.game_id === "numerical") hint = mainB.turn_symbol === "X" ? " — Odd (1,3,5,7,9)" : " — Even (2,4,6,8)";
+    else if (mainB.game_id === "misere") hint = " — Avoid 3-in-a-row!";
+    banner.textContent = `Turn: ${mainB.turn_name} (${mainB.turn_symbol})${hint}`;
   } else {
     banner.textContent = `🏆 ${mainB.status_message}`;
     speakCaster(mainB.status_message);
@@ -128,25 +146,50 @@ function renderState(stateJsonStr) {
   document.getElementById("timelineLabel").textContent = `Move ${slider.value} / ${slider.max}`;
 }
 
-async function onCellClick(slotIdx, r, c, gameId) {
+async function onCellClick(slotIdx, r, c, boardObj, fullState) {
+  if (boardObj.status !== "IN_PROGRESS") return;
   let symbol = "";
-  if (gameId === "word") {
+  let payloadObj = { slot: slotIdx, x: r, y: c };
+
+  if (boardObj.game_id === "xo4x4") {
+    const clickedVal = boardObj.grid[r][c].val;
+    if (clickedVal === boardObj.turn_symbol) {
+      selectedOrigin = { slot: slotIdx, r, c };
+      renderState(fullState);
+      return;
+    }
+    if (!selectedOrigin || selectedOrigin.slot !== slotIdx) {
+      addChat("Hint", `Select one of your '${boardObj.turn_symbol}' pieces first, then click an adjacent empty square.`);
+      return;
+    }
+    payloadObj.from_x = selectedOrigin.r;
+    payloadObj.from_y = selectedOrigin.c;
+    selectedOrigin = null;
+  } else if (boardObj.game_id === "word") {
+    if (boardObj.grid[r][c].val !== " ") return;
     const letter = prompt("Enter a letter (A-Z) for Word XO:", "A");
     if (!letter) return;
     symbol = letter.trim().toUpperCase()[0];
+    payloadObj.symbol = symbol;
+  } else if (boardObj.game_id === "numerical") {
+    if (boardObj.grid[r][c].val !== " ") return;
+    const used = new Set();
+    boardObj.grid.forEach(row => row.forEach(cell => { if (cell.val !== " ") used.add(cell.val); }));
+    const isOdd = boardObj.turn_symbol === "X";
+    const pool = (isOdd ? ["1","3","5","7","9"] : ["2","4","6","8"]).filter(n => !used.has(n));
+    if (pool.length === 0) return;
+    const chosen = prompt(`Choose ${isOdd ? "Odd" : "Even"} number (${pool.join(", ")}):`, pool[0]);
+    if (!chosen || !pool.includes(chosen.trim())) return;
+    payloadObj.symbol = chosen.trim();
   }
 
-  if (typeof window.cpp_submit_move !== "function") {
-    addChat("System", "C++ Engine not connected.");
-    return;
-  }
-
-  const payload = JSON.stringify({ slot: slotIdx, x: r, y: c, symbol });
-  const newState = await window.cpp_submit_move(payload);
+  if (typeof window.cpp_submit_move !== "function") return;
+  const newState = await window.cpp_submit_move(JSON.stringify(payloadObj));
   renderState(newState);
 }
 
 async function launchCppSession(modeOverride = null) {
+  selectedOrigin = null;
   const mode = modeOverride || currentMode;
   const p1 = document.getElementById("playerName").value.trim() || "Player X";
 
@@ -159,10 +202,7 @@ async function launchCppSession(modeOverride = null) {
     document.getElementById("secondPlayerSub").textContent = "Same Device 2P";
   }
 
-  if (typeof window.cpp_start_session !== "function") {
-    addChat("System", "Waiting for C++ Engine...");
-    return;
-  }
+  if (typeof window.cpp_start_session !== "function") return;
 
   const args = JSON.stringify({
     game1: selectedGame1,
@@ -230,6 +270,4 @@ window.addEventListener("DOMContentLoaded", () => {
     addChat(sender, text);
     inp.value = "";
   };
-
-  setTimeout(() => launchCppSession("ai"), 150);
 });

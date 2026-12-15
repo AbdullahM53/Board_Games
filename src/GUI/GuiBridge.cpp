@@ -1,4 +1,4 @@
-#include "GuiBridge.h"
+﻿#include "GuiBridge.h"
 #include "WordXO_Game.h"
 #include "Diamond_Game.h"
 #include "XO5x5_Game.h"
@@ -7,12 +7,121 @@
 #include "Pyramid_Game.h"
 #include "Memory_Game.h"
 #include "Infinity_Game.h"
+#include "Numerical_Game.h"
 #include <algorithm>
 #include <cmath>
 
 using json = nlohmann::json;
 
+// ==================== Adapter for int-based Numerical Game ====================
+class NumericalCharAdapterBoard : public bgf::Board<char> {
+private:
+    NumericalBoard inner;
+    static int char_to_num(char c) { return (c >= '1' && c <= '9') ? (c - '0') : 0; }
+    static char num_to_char(int n) { return (n >= 1 && n <= 9) ? static_cast<char>('0' + n) : ' '; }
+
+    void sync_display() {
+        const auto& mat = inner.get_board_matrix();
+        for (int r = 0; r < 3; ++r)
+            for (int c = 0; c < 3; ++c)
+                board[r][c] = num_to_char(mat[r][c]);
+    }
+
+public:
+    NumericalCharAdapterBoard() : bgf::Board<char>(3, 3, ' ') {}
+
+    std::vector<std::vector<char>> get_display_matrix() const override {
+        return board;
+    }
+
+    bool update_board(const bgf::Move<char>& move) override {
+        bgf::Move<int> imv(move.get_x(), move.get_y(), char_to_num(move.get_symbol()));
+        if (inner.update_board(imv)) {
+            ++n_moves;
+            sync_display();
+            return true;
+        }
+        return false;
+    }
+
+    bool undo_move(const bgf::Move<char>& move) override {
+        bgf::Move<int> imv(move.get_x(), move.get_y(), char_to_num(move.get_symbol()));
+        if (inner.undo_move(imv)) {
+            --n_moves;
+            sync_display();
+            return true;
+        }
+        return false;
+    }
+
+    bool is_win(const bgf::Player<char>& player) const override {
+        bgf::Player<int> ip(player.get_name(), (player.get_symbol() == 'X') ? 1 : 2, player.get_type());
+        return inner.is_win(ip);
+    }
+
+    bool is_draw(const bgf::Player<char>& player) const override {
+        bgf::Player<int> ip(player.get_name(), (player.get_symbol() == 'X') ? 1 : 2, player.get_type());
+        return inner.is_draw(ip);
+    }
+
+    std::unique_ptr<bgf::Board<char>> clone() const override {
+        return std::make_unique<NumericalCharAdapterBoard>(*this);
+    }
+
+    std::vector<bgf::Move<char>> get_valid_moves(char sym) const override {
+        int pid = (sym == 'X') ? 1 : 2;
+        std::vector<bgf::Move<char>> out;
+        for (const auto& m : inner.get_valid_moves(pid)) {
+            out.emplace_back(m.get_x(), m.get_y(), num_to_char(m.get_symbol()));
+        }
+        return out;
+    }
+};
+
+class NumericalCharAIPlayer : public bgf::Player<char> {
+public:
+    NumericalCharAIPlayer(std::string name, char sym)
+        : bgf::Player<char>(std::move(name), sym, bgf::PlayerType::AI) {}
+
+    std::optional<bgf::Move<char>> choose_move() override {
+        const auto* b = get_board_ptr();
+        if (!b) return std::nullopt;
+
+        NumericalBoard sim;
+        const auto& mat = b->get_board_matrix();
+        std::vector<bgf::Move<int>> odds, evens;
+        for (int r = 0; r < 3; ++r) {
+            for (int c = 0; c < 3; ++c) {
+                char ch = mat[r][c];
+                if (ch >= '1' && ch <= '9') {
+                    int val = ch - '0';
+                    if (val % 2 != 0) odds.emplace_back(r, c, val);
+                    else evens.emplace_back(r, c, val);
+                }
+            }
+        }
+        size_t max_len = std::max(odds.size(), evens.size());
+        for (size_t i = 0; i < max_len; ++i) {
+            if (i < odds.size()) sim.update_board(odds[i]);
+            if (i < evens.size()) sim.update_board(evens[i]);
+        }
+
+        int pid = (symbol == 'X') ? 1 : 2;
+        NumericalMinimaxPlayer ai(name, pid);
+        ai.set_board_ptr(&sim);
+        auto best = ai.choose_move();
+        if (!best) return std::nullopt;
+        return bgf::Move<char>(best->get_x(), best->get_y(), static_cast<char>('0' + best->get_symbol()));
+    }
+};
+
+// ==================== GuiBridge Implementation ====================
+
 std::shared_ptr<bgf::Board<char>> GuiBridge::create_board_by_id(const std::string& game_id, int& out_r, int& out_c) {
+    if (game_id == "numerical") {
+        out_r = 3; out_c = 3;
+        return std::make_shared<NumericalCharAdapterBoard>();
+    }
     if (game_id == "word") {
         out_r = 3; out_c = 3;
         return std::make_shared<WordXOBoard>();
@@ -46,16 +155,20 @@ std::shared_ptr<bgf::Board<char>> GuiBridge::create_board_by_id(const std::strin
         return std::make_shared<XO4x4Board>();
     }
 
-    // Default: Memory XO (3x3)
     out_r = 3; out_c = 3;
-    return std::make_shared<MemoryBoard>();
+    return std::make_shared<NumericalCharAdapterBoard>();
 }
 
 std::shared_ptr<bgf::Player<char>> GuiBridge::create_ai_player(const std::string& game_id, const std::string& name, char sym) {
-    if (game_id == "word") return std::make_shared<WordXOAIPlayer>(name, sym);
-    if (game_id == "diamond") return std::make_shared<DiamondAIPlayer>(name, sym);
-    if (game_id == "xo5x5") return std::make_shared<XO5x5AIPlayer>(name, sym);
-    if (game_id == "memory") return std::make_shared<MemoryMinimaxPlayer>(name, sym);
+    if (game_id == "numerical") return std::make_shared<NumericalCharAIPlayer>(name, sym);
+    if (game_id == "word")      return std::make_shared<WordXOAIPlayer>(name, sym);
+    if (game_id == "diamond")   return std::make_shared<DiamondAIPlayer>(name, sym);
+    if (game_id == "xo5x5")     return std::make_shared<XO5x5AIPlayer>(name, sym);
+    if (game_id == "memory")    return std::make_shared<MemoryMinimaxPlayer>(name, sym);
+    if (game_id == "pyramid")   return std::make_shared<PyramidMinimaxPlayer>(name, sym);
+    if (game_id == "infinity")  return std::make_shared<InfinityMinimaxPlayer>(name, sym);
+    if (game_id == "misere")    return std::make_shared<MisereMinimaxPlayer>(name, sym);
+    if (game_id == "xo4x4")     return std::make_shared<XO4x4MinimaxPlayer>(name, sym);
     return std::make_shared<bgf::RandomPlayer<char>>(name, sym);
 }
 
@@ -70,6 +183,14 @@ int GuiBridge::estimate_win_probability(const BoardSlot& slot) const {
         return (slot.engine->get_current_player().get_symbol() == 'X') ? 0 : 100;
     }
     if (status == bgf::GameStatus::DRAW) return 50;
+
+    if (slot.game_id == "xo5x5") {
+        if (auto* b5 = dynamic_cast<const XO5x5Board*>(slot.board.get())) {
+            int sx = b5->count_three_in_a_row('X');
+            int so = b5->count_three_in_a_row('O');
+            return 50 + std::clamp((sx - so) * 15, -45, 45);
+        }
+    }
 
     int x_score = 0, o_score = 0;
     const auto& mat = slot.board->get_board_matrix();
@@ -115,19 +236,30 @@ nlohmann::json GuiBridge::serialize_state() const {
             b_json["turn_name"] = s.engine->get_current_player().get_name();
             b_json["turn_symbol"] = std::string(1, s.engine->get_current_player().get_symbol());
 
+            if (s.game_id == "xo5x5") {
+                if (auto* b5 = dynamic_cast<const XO5x5Board*>(s.board.get())) {
+                    b_json["extra_info"] = "3-in-a-row -> X: " + std::to_string(b5->count_three_in_a_row('X')) +
+                                           " | O: " + std::to_string(b5->count_three_in_a_row('O')) +
+                                           " (" + std::to_string(b5->get_n_moves()) + "/24)";
+                }
+            }
+
             const auto disp = s.board->get_display_matrix();
             json grid = json::array();
             for (int r = 0; r < s.rows; ++r) {
                 json row_arr = json::array();
                 for (int c = 0; c < s.cols; ++c) {
                     bool valid_cell = true;
+                    char cell_val = disp[r][c];
                     if (s.game_id == "diamond") {
                         valid_cell = DiamondBoard::is_diamond_cell(r, c);
+                        if (cell_val == '.') cell_val = ' ';
                     } else if (s.game_id == "pyramid") {
                         valid_cell = (std::abs(c - 2) <= r);
+                        if (cell_val == '#') cell_val = ' ';
                     }
                     row_arr.push_back({
-                        {"val", std::string(1, disp[r][c])},
+                        {"val", std::string(1, cell_val)},
                         {"valid", valid_cell}
                     });
                 }
@@ -145,11 +277,11 @@ std::string GuiBridge::start_session(const std::string& json_args) {
     auto args = json::parse(json_args, nullptr, false);
     if (args.is_discarded()) return serialize_state().dump();
 
-    std::string g1 = args.value("game1", "memory");
+    std::string g1 = args.value("game1", "numerical");
     std::string g2 = args.value("game2", "word");
     std::string mode = args.value("mode", "ai");
     dual_mode = args.value("dual", false);
-    online_mode = (mode == "online");
+    online_mode = false;
     local_symbol = args.value("local_symbol", "X")[0];
     std::string p1_name = args.value("p1_name", "Player X");
     std::string p2_name = args.value("p2_name", (mode == "ai") ? "Smart AI" : "Player O");
@@ -189,6 +321,8 @@ std::string GuiBridge::submit_move(const std::string& json_args) {
     int slot_idx = args.value("slot", 0);
     int x = args.value("x", -1);
     int y = args.value("y", -1);
+    int from_x = args.value("from_x", -1);
+    int from_y = args.value("from_y", -1);
     std::string custom_sym = args.value("symbol", "");
 
     if (slot_idx < 0 || slot_idx >= static_cast<int>(slots.size())) {
@@ -204,11 +338,10 @@ std::string GuiBridge::submit_move(const std::string& json_args) {
         ? slot.engine->get_current_player().get_symbol()
         : custom_sym[0];
 
-    if (online_mode && slot.engine->get_current_player().get_symbol() != local_symbol) {
-        return serialize_state().dump();
-    }
+    bgf::Move<char> mv = (from_x >= 0 && from_y >= 0)
+        ? bgf::Move<char>(x, y, sym, from_x, from_y)
+        : bgf::Move<char>(x, y, sym);
 
-    bgf::Move<char> mv(x, y, sym);
     if (slot.engine->submit_move(mv)) {
         slot.history.push_back(mv);
         active_slot = slot_idx;
@@ -225,22 +358,6 @@ std::string GuiBridge::submit_move(const std::string& json_args) {
 }
 
 std::string GuiBridge::apply_remote_move(const std::string& json_args) {
-    auto args = json::parse(json_args, nullptr, false);
-    if (args.is_discarded()) return serialize_state().dump();
-
-    int slot_idx = args.value("slot", 0);
-    int x = args.value("x", -1);
-    int y = args.value("y", -1);
-    std::string sym_str = args.value("symbol", "O");
-
-    if (slot_idx >= 0 && slot_idx < static_cast<int>(slots.size())) {
-        auto& slot = slots[slot_idx];
-        bgf::Move<char> mv(x, y, sym_str[0]);
-        if (slot.engine->submit_move(mv)) {
-            slot.history.push_back(mv);
-            active_slot = slot_idx;
-        }
-    }
     return serialize_state().dump();
 }
 
@@ -257,6 +374,12 @@ std::string GuiBridge::use_ai_lifeline(const std::string& json_args) {
             auto best = temp_ai->choose_move();
             if (best && slot.engine->submit_move(*best)) {
                 slot.history.push_back(*best);
+                if (slot.engine->get_status() == bgf::GameStatus::IN_PROGRESS &&
+                    slot.engine->get_current_player().get_type() != bgf::PlayerType::HUMAN) {
+                    if (slot.engine->step_ai()) {
+                        slot.history.emplace_back(-1, -1, 'O');
+                    }
+                }
             }
         }
     }

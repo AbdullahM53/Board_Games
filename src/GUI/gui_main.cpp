@@ -1,4 +1,4 @@
-#include "webview/webview.h"
+﻿#include "webview/webview.h"
 #include "GuiBridge.h"
 #include <filesystem>
 #include <string>
@@ -54,12 +54,12 @@ int main() {
 
     w.bind("cpp_ai_lifeline", [&](const std::string& req) -> std::string {
         auto arr = nlohmann::json::parse(req);
-        return bridge.ai_lifeline(arr[0].get<std::string>());
+        return bridge.use_ai_lifeline(arr[0].get<std::string>());
     });
 
     w.bind("cpp_jump_history", [&](const std::string& req) -> std::string {
         auto arr = nlohmann::json::parse(req);
-        return bridge.jump_history(arr[0].get<std::string>());
+        return bridge.jump_to_history(arr[0].get<std::string>());
     });
 
     fs::path htmlPath = exeDir / "web" / "index.html";
