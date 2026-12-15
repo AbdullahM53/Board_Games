@@ -1,4 +1,4 @@
-const GAMES = [
+﻿const GAMES = [
   { id: "memory", icon: "? X", title: "Memory XO" },
   { id: "word", icon: "C A T", title: "Word XO" },
   { id: "diamond", icon: "◆", title: "Diamond XO" },
