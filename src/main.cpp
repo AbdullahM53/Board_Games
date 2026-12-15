@@ -7,7 +7,7 @@
 #include "Individual/Misere/Misere_Game.h"
 #include "Diamond_Game.h"
 #include "XO4x4_Game.h"
-// #include "Pyramid_Game.h"
+#include "Pyramid_Game.h"
 #include "Numerical_Game.h"
 #include "Infinity_Game.h"
 #include <iostream>
@@ -30,17 +30,16 @@ void print_menu()
     std::cout << "\n========================================\n"
               << "        FCAI Board Games Menu\n"
               << "========================================\n"
-              //<< "  1. Classic X-O (3x3)\n"
-              //<< "  2. SUS Game\n"
-              //<< "  3. Four in a Row\n"
-              //<< "  4. 5x5 Tic-Tac-Toe\n"
-              //<< "  5. Word Tic-Tac-Toe\n"
-              //<< "  6. Misere Tic-Tac-Toe\n"
-              //<< "  7. Diamond Tic-Tac-Toe\n"
-              //<< "  8. 4x4 Moving Tic-Tac-Toe\n"
-              //<< "  9. Pyramid Tic-Tac-Toe\n"
-		      << " 10. Numerical Tic-Tac-Toe\n"
-              << " 11. Infinity Tic-Tac-Toe\n"
+              << "  1. SUS Game\n"
+              << "  2. Four in a Row\n"
+              << "  3. 5x5 Tic-Tac-Toe\n"
+              << "  4. Word Tic-Tac-Toe\n"
+              << "  5. Misere Tic-Tac-Toe\n"
+              << "  6. Diamond Tic-Tac-Toe\n"
+              << "  7. 4x4 Moving Tic-Tac-Toe\n"
+              << "  8. Pyramid Tic-Tac-Toe\n"
+		      << "  9. Numerical Tic-Tac-Toe\n"
+              << " 10. Infinity Tic-Tac-Toe\n"
               << "  0. Exit\n"
               << "========================================\n"
               << "Choose a game: ";
@@ -68,49 +67,48 @@ int main()
 
         switch (choice)
         {
-        case 1:
-            launch_game<char, XOBoard, XOConsoleUI>();
-            break;
         /*
-        case 2:
+        case 1:
             launch_game<char, SUSBoard, SUSConsoleUI>();
             break;
-        case 3:
+        case 2:
             launch_game<char, FourInARowBoard, FourInARowConsoleUI>();
             break;
         
         */
-        case 4:
+        case 3:
             launch_game<char, XO5x5Board, XO5x5ConsoleUI>();
             break;
         
-        case 5:
+        case 4:
             launch_game<char, WordXOBoard, WordXOConsoleUI>();
             break;
         
-        case 6:
+        case 5:
             launch_game<char, MisereBoard, MisereConsoleUI>();
             break;
         
-        case 7:
+        case 6:
             launch_game<char, DiamondBoard, DiamondConsoleUI>();
             break;
 
         
-        case 8:
+        case 7:
             launch_game<char, XO4x4Board, XO4x4ConsoleUI>();
             break;
-        /*
-        case 9:
+
+        case 8:
             launch_game<char, PyramidBoard, PyramidConsoleUI>();
             break;
-        */
-        case 10:
+
+        case 9:
             launch_game<int, NumericalBoard, NumericalConsoleUI>();
             break;
-        case 11: 
+
+        case 10: 
             launch_game<char, Infinity_Game, InfinityConsoleUI>(); 
             break;
+
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;
