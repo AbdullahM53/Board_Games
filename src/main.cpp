@@ -9,6 +9,7 @@
 #include "Pyramid_Game.h"
 #include "Numerical_Game.h"
 #include "Infinity_Game.h"
+#include "Memory_Game.h"
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -39,6 +40,7 @@ void print_menu()
               << "  8. Pyramid Tic-Tac-Toe\n"
 		      << "  9. Numerical Tic-Tac-Toe\n"
               << " 10. Infinity Tic-Tac-Toe\n"
+              << " 11. Memory Tic-Tac-Toe\n"
               << "  0. Exit\n"
               << "========================================\n"
               << "Choose a game: ";
@@ -106,6 +108,10 @@ int main()
 
         case 10: 
             launch_game<char, Infinity_Game, InfinityConsoleUI>(); 
+            break;
+
+        case 11: 
+            launch_game<char, MemoryBoard, MemoryConsoleUI>(); 
             break;
 
         default:
