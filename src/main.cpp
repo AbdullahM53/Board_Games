@@ -1,5 +1,5 @@
 #include "BoardGame_Framework.h"
-// #include "SUS_Game.h"
+ #include "SUS_Game.h"
 #include "FourInARow_Game.h"
 #include "XO5x5_Game.h"
 #include "WordXO_Game.h"
@@ -30,7 +30,7 @@ void print_menu()
     std::cout << "\n========================================\n"
               << "        FCAI Board Games Menu\n"
               << "========================================\n"
-              << "  1. SUS Game (Coming Soon)\n"
+              << "  1. SUS Game\n"
               << "  2. Four in a Row\n"
               << "  3. 5x5 Tic-Tac-Toe\n"
               << "  4. Word Tic-Tac-Toe\n"
@@ -69,8 +69,7 @@ int main()
         switch (choice)
         {
         case 1:
-            std::cout << "SUS Game is not integrated yet.\n";
-            // launch_game<char, SUSBoard, SUSConsoleUI>();
+            launch_game<char, SUSBoard, SUSConsoleUI>();
             break;
         case 2:
             launch_game<char, FourInARowBoard, FourInARowConsoleUI>();
