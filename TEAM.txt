@@ -28,5 +28,4 @@ MENU (main.cpp):  Abdullah Mohammed Ibrahim Abdelhafez
 TASK1_UML:     Abdullah Mohammed Ibrahim Abdelhafez
 
 GITHUB:        https://github.com/AbdullahM53/Board_Games   (PRIVATE repo)
-VIDEO_DESIGN:  https://youtube.com/...
-VIDEO_GUI:     https://youtube.com/...   (leave blank if no GUI)
+VIDEO_DESIGN & GUI:  https://youtu.be/Ho-5SjHWFKs?si=D9_wgIujwxsutd-7
