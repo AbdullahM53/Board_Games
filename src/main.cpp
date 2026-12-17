@@ -1,5 +1,5 @@
 #include "BoardGame_Framework.h"
- #include "SUS_Game.h"
+#include "SUS_Game.h"
 #include "FourInARow_Game.h"
 #include "XO5x5_Game.h"
 #include "WordXO_Game.h"
