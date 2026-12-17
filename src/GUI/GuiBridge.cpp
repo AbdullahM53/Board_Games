@@ -9,6 +9,7 @@
 #include "Infinity_Game.h"
 #include "Numerical_Game.h"
 #include "FourInARow_Game.h"
+#include "SUS_Game.h"
 #include <algorithm>
 #include <cmath>
 
@@ -119,6 +120,10 @@ public:
 // ==================== GuiBridge Implementation ====================
 
 std::shared_ptr<bgf::Board<char>> GuiBridge::create_board_by_id(const std::string& game_id, int& out_r, int& out_c) {
+    if (game_id == "sus") {
+        out_r = 3; out_c = 3;
+        return std::make_shared<SUSBoard>();
+    }
     if (game_id == "fourinarow") {
         out_r = 6; out_c = 7;
         return std::make_shared<FourInARowBoard>();
@@ -165,6 +170,7 @@ std::shared_ptr<bgf::Board<char>> GuiBridge::create_board_by_id(const std::strin
 }
 
 std::shared_ptr<bgf::Player<char>> GuiBridge::create_ai_player(const std::string& game_id, const std::string& name, char sym) {
+    if (game_id == "sus")        return std::make_shared<SUSMinimaxPlayer>(name, sym);
     if (game_id == "fourinarow") return std::make_shared<FourInARowAI>(name, sym);
     if (game_id == "numerical") return std::make_shared<NumericalCharAIPlayer>(name, sym);
     if (game_id == "word")      return std::make_shared<WordXOAIPlayer>(name, sym);
@@ -190,6 +196,13 @@ int GuiBridge::estimate_win_probability(const BoardSlot& slot) const {
     }
     if (status == bgf::GameStatus::DRAW) return 50;
 
+    if (slot.game_id == "sus") {
+        if (auto* bs = dynamic_cast<const SUSBoard*>(slot.board.get())) {
+            int ss = bs->get_S_score();
+            int su = bs->get_U_score();
+            return 50 + std::clamp((ss - su) * 15, -45, 45);
+        }
+    }
     if (slot.game_id == "xo5x5") {
         if (auto* b5 = dynamic_cast<const XO5x5Board*>(slot.board.get())) {
             int sx = b5->count_three_in_a_row('X');
@@ -242,6 +255,13 @@ nlohmann::json GuiBridge::serialize_state() const {
             b_json["turn_name"] = s.engine->get_current_player().get_name();
             b_json["turn_symbol"] = std::string(1, s.engine->get_current_player().get_symbol());
 
+            if (s.game_id == "sus") {
+                if (auto* bs = dynamic_cast<const SUSBoard*>(s.board.get())) {
+                    b_json["extra_info"] = "SUS Score -> S: " + std::to_string(bs->get_S_score()) +
+                                           " | U: " + std::to_string(bs->get_U_score()) +
+                                           " (" + std::to_string(bs->get_n_moves()) + "/9)";
+                }
+            }
             if (s.game_id == "xo5x5") {
                 if (auto* b5 = dynamic_cast<const XO5x5Board*>(s.board.get())) {
                     b_json["extra_info"] = "3-in-a-row -> X: " + std::to_string(b5->count_three_in_a_row('X')) +
@@ -425,4 +445,5 @@ std::string GuiBridge::jump_to_history(const std::string& json_args) {
 std::string GuiBridge::get_state() {
     return serialize_state().dump();
 }
+
 

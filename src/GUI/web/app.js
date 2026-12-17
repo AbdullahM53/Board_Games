@@ -1,4 +1,5 @@
 ﻿const GAMES = [
+  { id: "sus", icon: "S U S", title: "SUS Game" },
   { id: "fourinarow", icon: "● ●", title: "Four in a Row" },
   { id: "numerical", icon: "1 5 9", title: "Numerical XO" },
   { id: "memory", icon: "? X", title: "Memory XO" },
@@ -98,8 +99,8 @@ function renderState(stateJsonStr) {
           div.style.background = "rgba(245, 158, 11, 0.25)";
         }
 
-        if (cell.val === "X" || ["1","3","5","7","9"].includes(cell.val)) div.classList.add("sym-X");
-        else if (cell.val === "O" || ["2","4","6","8"].includes(cell.val)) div.classList.add("sym-O");
+        if (cell.val === "X" || cell.val === "S" || ["1","3","5","7","9"].includes(cell.val)) div.classList.add("sym-X");
+        else if (cell.val === "O" || cell.val === "U" || ["2","4","6","8"].includes(cell.val)) div.classList.add("sym-O");
         else if (cell.val === "?") div.classList.add("sym-Q");
 
         div.textContent = cell.val === " " ? "" : cell.val;
@@ -124,7 +125,7 @@ function renderState(stateJsonStr) {
     let hint = "";
     if (mainB.game_id === "xo4x4") hint = " — Click your piece, then an adjacent empty cell";
     else if (mainB.game_id === "numerical") hint = mainB.turn_symbol === "X" ? " — Odd (1,3,5,7,9)" : " — Even (2,4,6,8)";
-    else if (mainB.game_id === "misere") hint = " — Avoid 3-in-a-row!"; else if (mainB.game_id === "fourinarow") hint = " — Click any column to drop your piece!";
+    else if (mainB.game_id === "misere") hint = " — Avoid 3-in-a-row!"; else if (mainB.game_id === "fourinarow") hint = " — Click any column to drop your piece!"; else if (mainB.game_id === "sus") hint = " — Form S-U-S sequences!";
     banner.textContent = `Turn: ${mainB.turn_name} (${mainB.turn_symbol})${hint}`;
   } else {
     banner.textContent = `🏆 ${mainB.status_message}`;
@@ -272,4 +273,5 @@ window.addEventListener("DOMContentLoaded", () => {
     inp.value = "";
   };
 });
+
 
