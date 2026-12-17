@@ -320,12 +320,14 @@ std::string GuiBridge::start_session(const std::string& json_args) {
         slot.game_id = gid;
         slot.board = create_board_by_id(gid, slot.rows, slot.cols);
 
-        auto p1 = std::make_shared<bgf::Player<char>>(p1_name, 'X', bgf::PlayerType::HUMAN);
+        char sym1 = (gid == "sus") ? 'S' : 'X';
+        char sym2 = (gid == "sus") ? 'U' : 'O';
+        auto p1 = std::make_shared<bgf::Player<char>>(p1_name, sym1, bgf::PlayerType::HUMAN);
         std::shared_ptr<bgf::Player<char>> p2;
         if (mode == "ai") {
-            p2 = create_ai_player(gid, p2_name, 'O');
+            p2 = create_ai_player(gid, p2_name, sym2);
         } else {
-            p2 = std::make_shared<bgf::Player<char>>(p2_name, 'O', bgf::PlayerType::HUMAN);
+            p2 = std::make_shared<bgf::Player<char>>(p2_name, sym2, bgf::PlayerType::HUMAN);
         }
 
         slot.engine = std::make_unique<bgf::GameEngine<char>>(slot.board, std::array{p1, p2}, nullptr);
@@ -428,8 +430,10 @@ std::string GuiBridge::jump_to_history(const std::string& json_args) {
 
     std::vector<bgf::Move<char>> saved_moves(slot.history.begin(), slot.history.begin() + target_step);
     slot.board = create_board_by_id(slot.game_id, slot.rows, slot.cols);
-    auto p1 = std::make_shared<bgf::Player<char>>("Player X", 'X', bgf::PlayerType::HUMAN);
-    auto p2 = std::make_shared<bgf::Player<char>>("Player O", 'O', bgf::PlayerType::HUMAN);
+    char sym1 = (slot.game_id == "sus") ? 'S' : 'X';
+    char sym2 = (slot.game_id == "sus") ? 'U' : 'O';
+    auto p1 = std::make_shared<bgf::Player<char>>(slot.game_id == "sus" ? "Player S" : "Player X", sym1, bgf::PlayerType::HUMAN);
+    auto p2 = std::make_shared<bgf::Player<char>>(slot.game_id == "sus" ? "Player U" : "Player O", sym2, bgf::PlayerType::HUMAN);
     slot.engine = std::make_unique<bgf::GameEngine<char>>(slot.board, std::array{p1, p2}, nullptr);
     slot.history.clear();
 
@@ -445,5 +449,7 @@ std::string GuiBridge::jump_to_history(const std::string& json_args) {
 std::string GuiBridge::get_state() {
     return serialize_state().dump();
 }
+
+
 
 
