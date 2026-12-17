@@ -1,0 +1,15 @@
+﻿   Qt/MSBuild: 3.5.0.0
+   Qt: 6.12.0
+  Diamond_Game.cpp
+  FourInARow_Game.cpp
+  Infinity_Game.cpp
+  main.cpp
+  Memory_Game.cpp
+  Misere_Game.cpp
+  Numerical_Game.cpp
+  Pyramid_Game.cpp
+  SUS_Game.cpp
+  WordXO_Game.cpp
+  XO4x4_Game.cpp
+  XO5x5_Game.cpp
+  QtWidgetsApplication1.vcxproj -> C:\Users\abdo\OneDrive\Desktop\XO-game\gui\QtWidgetsApplication1\x64\Debug\QtWidgetsApplication1.exe
